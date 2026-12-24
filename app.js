@@ -297,7 +297,7 @@ const A={
     const n=P(S.open).name.split(' ')[0],d=DRAFT[S.open];
     S.draft=d?`${v==='전문적'?'Dear':'Hi'} ${n},<br><br>${d[v==='직접적'?1:0]}<br><br>${{'전문적':'Best regards,<br>','친근함':'Warm regards,<br>','직접적':''}[v]}Gildong Hong`:TONES[v];
     prep();act('tone',v);compose()},
-  chk(v){if(S.chk[v])return;S.chk[v]=1;fixDraft(v);act('chk',v);if(!done)say({moq:'우리 기준인 300개로 고쳤습니다.',lead:'납기 4주는 우리 기준과 같습니다.',sample:'샘플 답변을 추가했습니다.'}[v]+(ready()?' 이제 [Send]를 누르세요.':''));$(`.ta [data-m="${v}"]`)?.scrollIntoView({block:'nearest'})},
+  chk(v){if(S.chk[v])return;S.chk[v]=1;fixDraft(v);act('chk',v);if(!done)say({moq:'우리 기준인 300개로 고쳤습니다.',lead:'납기 4주는 우리 기준과 같습니다.',sample:'샘플 답변을 추가했습니다.'}[v]+(ready()?' 이제 [Send]를 누르세요.':''));$(`.ta [data-m="${v}"]`)?.scrollIntoView({block:'nearest'});toSend()},
   discard(){if(M[cur]?.checks&&!done){go(cur);return say('연습용 초안을 다시 불러왔습니다.')}S.ed=null;S.draft='';S.tone='';S.menu=false;act('discard')},
   send(){
     const t=$('.ta')?.innerText.trim();if(!t)return say('내용을 먼저 써 주세요.');
@@ -328,7 +328,9 @@ function typed(ta){
   for(const k in DEF)if(!S.chk[k]&&edited(ta,k)){S.chk[k]=1;const m=ta.querySelector(`[data-m="${k}"]`);if(m)m.className='ok'}
   if(Object.keys(S.chk).length===n)return;
   mark();
-  $('#coach').innerHTML=coach()}
+  $('#coach').innerHTML=coach();toSend()}
+/* 다 고쳤으면 [Send]가 화면에 보이게 합니다 */
+function toSend(){if(M[cur]?.checks&&!done&&ready()){$('#sendBtn')?.scrollIntoView({block:'nearest'});spot()}}
 const mark=()=>{const on=M[cur]?.checks&&!done,l=$('#app').classList;l.toggle('mk',!!on);l.toggle('rdy',!!(on&&ready()))};
 function fixDraft(k){
   const d=document.createElement('div');d.innerHTML=S.draft;
