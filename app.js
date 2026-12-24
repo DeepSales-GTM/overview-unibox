@@ -168,60 +168,60 @@ const emma=o=>{S=fresh({open:'emma',pane:'conv',exp:{'emma-3':1},...o});read('em
    init: 바로 이 연습으로 올 때의 화면. keep: 앞 연습에서 이어서 진행. ok: 완료 조건. no: 다른 것을 눌렀을 때 안내 */
 const CH=['답장 확인하고 답하기','유니박스 화면 익히기','매일 하는 순서, 혼자 해 보기'];
 const M=[
- {c:0,t:'알림 메일을 엽니다',d:'평소 쓰는 회사 메일함입니다. 바이어가 답장하면 <b>셀리에 가입할 때 쓴 이메일</b>로 알림이 옵니다. <b>[딥세일즈]</b>로 시작하는 메일을 눌러 보세요.',
-  r:'따로 사이트를 찾아 들어가지 않아도 됩니다. 어느 주소로 가입했는지 모르시면 담당 매니저에게 물어봐 주세요.',
+ {c:0,t:'알림 메일을 엽니다',d:'<b>[딥세일즈]</b>로 시작하는 메일을 누르세요.',
+  r:'바이어가 답장하면 가입한 이메일로 알림이 옵니다.',
   init(){S=fresh({page:'inbox'})},hl:'[data-a="mail:emma"]',ok:(a,v)=>a==='mail'&&v==='emma',
   no:(a,v)=>a==='mail'&&(v==='liam'?'이것도 알림 메일입니다. 이번에는 관심을 보인 바이어의 메일을 열어 보세요.':'알림 메일이 아닙니다. 제목이 [딥세일즈]로 시작하는 메일을 찾아보세요.')},
- {c:0,keep:1,t:'[답장 확인하기]를 누릅니다',d:'메일 안의 검은 버튼을 누르면 셀리에서 <b>그 바이어와의 대화</b>가 바로 열립니다.',
-  r:'메일함에서 <b>딥세일즈 유니박스</b>로 넘어왔습니다. 로그인 화면이 먼저 나오면 가입한 이메일로 로그인해 주세요.',
+ {c:0,keep:1,t:'[답장 확인하기]를 누릅니다',d:'메일 안의 <b>검은 버튼</b>을 누르세요.',
+  r:'그 바이어와의 대화가 바로 열렸습니다.',
   init(){S=fresh({page:'notice'})},hl:'[data-a="goto"]',ok:a=>a==='goto'},
- {c:0,keep:1,t:'주고받은 메일을 봅니다',d:'<b>발신</b>은 우리가 보낸 메일, <b>수신</b>은 바이어 답장입니다. 접혀 있는 발신 메일을 눌러 펼쳐 보세요.',
-  r:'위쪽의 <b>관심 있음</b>은 관심을 보인 바이어라는 뜻입니다. Emma는 최소 주문 수량, 납기, 샘플 세 가지를 물었습니다.',
+ {c:0,keep:1,t:'주고받은 메일을 봅니다',d:'접혀 있는 <b>발신</b> 메일을 눌러 펼치세요.',
+  r:'발신은 우리가 보낸 메일, 수신은 바이어 답장입니다.',
   init(){emma()},hl:'[data-a="exp:emma-0"]',ok:(a,v)=>a==='exp'&&v!=='emma-3'},
- {c:0,keep:1,t:'[답장]을 누릅니다',d:'대화 아래쪽에 있는 <b>[답장]</b>을 눌러 작성 칸을 엽니다.',
-  r:'작성 칸이 열렸습니다. 먼저 직접 써 보는 것이 기본입니다. 연습이니 아무 글이나 입력해 보셔도 됩니다.',
+ {c:0,keep:1,t:'[답장]을 누릅니다',d:'대화 아래쪽의 <b>[답장]</b>을 누르세요.',
+  r:'이 칸에 답장을 직접 씁니다.',
   init(){emma()},hl:'[data-a="reply:답장"]',ok:(a,v)=>a==='reply'&&v==='답장',
   no:a=>a==='reply'&&'이번에는 [답장]을 눌러 보세요.'},
- {c:0,keep:1,t:'어려우면 AI 초안을 봅니다',d:'<b>[AI 답장 생성]</b>을 누르고 말투를 하나 고르세요. 셀리가 쓴 초안이 작성 칸에 들어옵니다.',
-  r:'말투는 다시 골라 바꿀 수 있습니다. 다만 <b>초안은 참고용</b>입니다. 그대로 보내지 마세요.',
+ {c:0,keep:1,t:'어려우면 AI 초안을 봅니다',d:'<b>[AI 답장 생성]</b>을 누르고 말투를 고르세요.',
+  r:'초안은 참고용입니다. 그대로 보내지 마세요.',
   init(){emma({ed:'답장'})},hl:()=>S.menu?'.tones':'[data-a="ai"]',ok:a=>a==='tone'},
- {c:0,keep:1,t:'숫자와 빠진 답을 확인합니다',d:'가격, 최소 주문 수량, 납기 같은 숫자와 바이어 질문에 다 답했는지 확인합니다. 우리 회사 기준과 비교해 하나씩 눌러 보세요.',
-  r:'초안이 우리 기준에 맞게 고쳐졌습니다. 실제로 쓰실 때는 작성 칸에서 직접 고치면 됩니다.',
-  init(){emma({ed:'답장',tone:'전문적',draft:TONES['전문적']})},hl:null,ok:a=>a==='chk'&&S.chk.moq&&S.chk.lead&&S.chk.sample,checks:1},
- {c:0,keep:1,t:'[Send]로 보냅니다',d:'확인이 끝났으니 <b>[Send]</b>를 눌러 보세요. 연습 화면이라 실제로 발송되지 않습니다.',
-  r:'보낸 답장이 대화 맨 아래에 발신으로 쌓였습니다. 실제 화면에서도 [Send]를 누르기 전에는 발송되지 않습니다.',
+ {c:0,keep:1,t:'숫자와 빠진 답을 확인합니다',d:'우리 기준과 비교해 하나씩 누르세요.',
+  r:'초안이 우리 기준에 맞게 고쳐졌습니다.',
+  init(){emma({ed:'답장',tone:'전문적',draft:TONES['전문적']})},hl:'.ed',ok:a=>a==='chk'&&S.chk.moq&&S.chk.lead&&S.chk.sample,checks:1},
+ {c:0,keep:1,t:'[Send]로 보냅니다',d:'<b>[Send]</b>를 누르세요. 실제로 발송되지 않습니다.',
+  r:'보낸 답장이 대화 맨 아래에 쌓였습니다.',
   init(){emma({ed:'답장',tone:'전문적',draft:TONES['전문적'],chk:{moq:1,lead:1,sample:1}});fixDraft('moq');fixDraft('sample')},hl:'[data-a="send"]',ok:a=>a==='send'},
 
- {c:1,n:1,t:'메뉴에서 유니박스를 엽니다',d:'알림 메일 없이도 들어갈 수 있습니다. 왼쪽 메뉴에서 <b>유니박스</b>를 누르세요.',
-  r:'유니박스는 캠페인으로 주고받은 메일을 한곳에서 보고 답하는 화면입니다.',
+ {c:1,n:1,t:'메뉴에서 유니박스를 엽니다',d:'왼쪽 메뉴에서 <b>유니박스</b>를 누르세요.',
+  r:'알림 메일 없이도 여기서 답장을 볼 수 있습니다.',
   init(){S=fresh({page:'home',pane:'nav'})},hl:'[data-a="nav:유니박스"]',ok:(a,v)=>a==='nav'&&v==='유니박스'},
- {c:1,n:2,t:'캠페인별로 봅니다',d:`왼쪽 캠페인 목록에서 <b>${CAMPAIGNS[1]}</b>를 눌러 보세요.`,
-  r:'그 캠페인의 대화만 남았습니다. 캠페인 옆 숫자는 대화 수입니다. <b>모든 대화</b>를 누르면 전체로 돌아갑니다.',
+ {c:1,n:2,t:'캠페인별로 봅니다',d:`<b>${CAMPAIGNS[1]}</b>를 누르세요.`,
+  r:'그 캠페인의 대화만 남았습니다.',
   init(){S=fresh({pane:'camp'})},hl:'[data-a="camp:1"]',ok:(a,v)=>a==='camp'&&v==='1',no:a=>a==='camp'&&`이번에는 ${CAMPAIGNS[1]}를 눌러 보세요.`},
- {c:1,n:3,t:'바이어를 검색합니다',d:'검색 칸에 <b>liam</b>을 입력해 보세요. 이름이나 이메일 일부만 넣어도 됩니다.',
-  r:'이름이 길거나 정확히 기억나지 않아도 일부만으로 찾을 수 있습니다.',
+ {c:1,n:3,t:'바이어를 검색합니다',d:'검색 칸에 <b>liam</b>을 입력하세요.',
+  r:'이름이나 이메일 일부만 넣어도 찾아집니다.',
   init(){S=fresh()},hl:'#q',ok:a=>a==='search'&&S.q.trim().length>1&&rows().length>0&&rows().length<S.P.length},
- {c:1,n:4,t:'안 읽은 답장만 봅니다',d:'<b>읽지 않음</b>을 눌러 보세요.',
-  r:'아직 안 읽은 답장만 남았습니다. 매일 여기서 시작하면 새 답장을 놓치지 않습니다.',
+ {c:1,n:4,t:'안 읽은 답장만 봅니다',d:'<b>읽지 않음</b>을 누르세요.',
+  r:'아직 안 읽은 답장만 남았습니다.',
   init(){S=fresh()},hl:'[data-a="tab:읽지 않음"]',ok:(a,v)=>a==='tab'&&v==='읽지 않음',no:a=>a==='tab'&&'이번에는 읽지 않음을 눌러 보세요.'},
- {c:1,n:5,t:'상태를 보고 고릅니다',d:'이름 아래에 상태가 붙어 있습니다. 셀리가 답장을 읽고 자동으로 붙입니다. <b>관심 있음</b>인 대화를 하나 열어 보세요.',
-  r:'관심 있음 바이어에게 먼저 답장하세요.',legend:1,
+ {c:1,n:5,t:'상태를 보고 고릅니다',d:'<b>관심 있음</b>인 대화를 여세요.',
+  r:'관심 있음 바이어에게 먼저 답장하세요.',
   init(){S=fresh()},hl:'[data-a="open:emma"]',ok:(a,v)=>a==='open'&&P(v).st==='hot',no:(a,v)=>a==='open'&&`이 대화는 ${STATUS[P(v).st].t} 상태입니다. 관심 있음을 찾아보세요.`},
- {c:1,n:6,t:'메일 순서를 바꿉니다',d:'대화 위쪽에서 <b>최신 순</b>을 눌러 보세요.',
-  r:'최근 메일이 맨 위로 왔습니다. 옆의 아이콘은 차례로 <b>별표, 읽지 않음으로 표시, 보관함, 휴지통</b>입니다.',
+ {c:1,n:6,t:'메일 순서를 바꿉니다',d:'<b>최신 순</b>을 누르세요.',
+  r:'최근 메일이 맨 위로 왔습니다.',
   init(){emma()},hl:'[data-a="sort:new"]',ok:(a,v)=>a==='sort'&&v==='new'},
- {c:1,n:0,t:'번호 7, 8, 9를 확인합니다',d:'앞에서 이미 써 본 곳입니다. 화면의 번호 <b>7, 8, 9</b>를 눌러 이름을 확인해 보세요.',
-  r:'유니박스 화면의 아홉 곳을 모두 봤습니다. 다른 번호도 눌러 볼 수 있습니다.',
-  init(){emma({nums:true})},hl:null,ok:a=>a==='num'&&S.seen[7]&&S.seen[8]&&S.seen[9]},
+ {c:1,n:0,t:'번호 7, 8, 9를 확인합니다',d:'밝게 보이는 번호를 누르세요.',
+  r:'유니박스 화면을 모두 익혔습니다.',
+  init(){emma({nums:true})},hl:()=>`[data-a="num:${[7,8,9].find(n=>!S.seen[n])}"]`,ok:a=>a==='num'&&S.seen[7]&&S.seen[8]&&S.seen[9]},
 
- {c:2,solo:1,t:'새 답장만 모아 봅니다',d:'이제 표시 없이 해 보세요. 아직 안 읽은 답장만 보이게 하려면 무엇을 눌러야 할까요?',
-  h:'대화 목록 위의 읽지 않음입니다.',r:'첫 번째 순서입니다. 안 읽은 답장만 남았습니다.',
+ {c:2,solo:1,t:'새 답장만 모아 봅니다',d:'무엇을 눌러야 할까요?',
+  h:'대화 목록 위의 읽지 않음입니다.',r:'안 읽은 답장만 남았습니다.',
   init(){S=fresh();read('emma')},hl:'[data-a="tab:읽지 않음"]',ok:(a,v)=>a==='tab'&&v==='읽지 않음'},
- {c:2,solo:1,keep:1,t:'먼저 답장할 바이어를 엽니다',d:'세 명이 답장했습니다. 누구에게 먼저 답장해야 할까요?',
-  h:'상태가 관심 있음인 바이어를 찾으세요.',r:'두 번째 순서입니다. 관심이 식기 전에 관심 있음부터 답장합니다.',
+ {c:2,solo:1,keep:1,t:'먼저 답장할 바이어를 엽니다',d:'누구에게 먼저 답장해야 할까요?',
+  h:'상태가 관심 있음인 바이어를 찾으세요.',r:'관심 있음 바이어부터 답장합니다.',
   init(){S=fresh({tab:'읽지 않음'});read('emma')},hl:'[data-a="open:noah"]',ok:(a,v)=>a==='open'&&P(v).st==='hot',no:(a,v)=>a==='open'&&`${P(v).name}님은 ${STATUS[P(v).st].t} 상태입니다. 먼저 답장할 상태는 따로 있습니다.`},
- {c:2,solo:1,keep:1,t:'답장을 시작합니다',d:'Noah가 카탈로그와 가격표를 요청했습니다. 답장을 쓰려면 무엇을 눌러야 할까요?',
-  h:'대화 아래쪽의 [답장]입니다.',r:'세 번째 순서입니다. 직접 쓰고, 어려우면 AI 초안을 참고하세요.',
+ {c:2,solo:1,keep:1,t:'답장을 시작합니다',d:'무엇을 눌러야 할까요?',
+  h:'대화 아래쪽의 [답장]입니다.',r:'직접 쓰고, 어려우면 AI 초안을 참고하세요.',
   init(){S=fresh({tab:'읽지 않음',open:'noah',pane:'conv',exp:{'noah-1':1}});read('emma');read('noah')},hl:'[data-a="reply:답장"]',ok:(a,v)=>a==='reply'&&v==='답장',no:a=>a==='reply'&&'이 바이어에게만 답하는 버튼을 찾아보세요.'}
 ];
 
@@ -249,7 +249,12 @@ function act(a,v){
 function say(t){const e=$('#toast');clearTimeout(timer);e.textContent=t;e.classList.toggle('on',!!t);if(t)timer=setTimeout(()=>e.classList.remove('on'),5000)}
 function reveal(){
   const l=$('.tl'),c=l&&$('[aria-current]',l);if(c)l.scrollTop=c.offsetTop-l.offsetTop-l.clientHeight/2;
-  compose();const h=$('.hl');if(h)h.scrollIntoView({block:'nearest',inline:'nearest'})}
+  compose();const h=$('.hl');if(h)h.scrollIntoView({block:'nearest',inline:'nearest'});spot()}
+/* 지금 눌러야 할 곳만 밝게 두고 나머지를 어둡게 합니다. 누르는 동작은 막지 않습니다 */
+function spot(){
+  const e=$('#spot'),h=$('.hl'),t=h&&(h.closest('.se')||h);e.hidden=!t;if(!t)return;
+  const r=t.getBoundingClientRect(),o=e.parentElement.getBoundingClientRect(),g=5;
+  e.style.cssText=`left:${r.left-o.left-g}px;top:${r.top-o.top-g}px;width:${r.width+g*2}px;height:${r.height+g*2}px`}
 /* 작성 칸이 열려 있으면 바이어의 마지막 메일과 작성 칸이 함께 보이게 합니다 */
 function compose(){if(!S.ed)return;const t=$('.thread');if(t)t.scrollTop=t.scrollHeight;$('.ed')?.scrollIntoView({block:'nearest'})}
 
@@ -291,7 +296,7 @@ const A={
     if(M[cur]&&M[cur].c===0&&!M[cur].ok('send')&&!(done&&M[cur+1]?.ok('send')))return say('보내기 전에 안내에 있는 확인을 먼저 마쳐 주세요.');
     const p=P(S.open);p.msgs.push({out:1,when:'방금 전',s:S.ed==='전달'?'Fwd: '+p.sub.replace(/^Re: /,''):p.sub,b:t});S.exp[S.open+'-'+(p.msgs.length-1)]=1;S.ed=null;S.draft='';S.tone='';act('send');
     if(cur===FREE){S.sent=1;render();say('연습이라 실제로 발송되지 않았습니다.')}$('.thread')?.lastElementChild?.scrollIntoView({block:'nearest'})},
-  num(v){S.num=+v;S.seen[v]=1;act('num',v)}
+  num(v){S.num=+v;S.seen[v]=1;act('num',v);reveal()}
 };
 const got=()=>P(S.open).msgs.some(m=>!m.out),NOREPLY='아직 바이어 답장이 없는 대화라 눌리지 않습니다. 수신 메일이 있는 대화에서 답장할 수 있습니다.';
 function fixDraft(k){
@@ -306,7 +311,7 @@ function fixDraft(k){
 /* ---------- 그리기 ---------- */
 const ic=(n,l)=>`<svg class="i" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}><use href="#${n}"/></svg>`;
 const pill=k=>`<span class="pill" style="background:${STATUS[k].bg};color:${STATUS[k].fg}">${STATUS[k].t}</span>`;
-const nb=n=>{const m=M[cur],on=S.nums||(m&&m.n===n);return on?(S.nums?`<button class="nb${S.num===n?' on':''}${S.seen[n]?' seen':''}" data-n="${n}" data-a="num:${n}" aria-label="${n}번 ${NUM[n-1][0]}">${n}</button>`:`<span class="nb on" data-n="${n}">${n}</span>`):''};
+const nb=n=>{const m=M[cur],on=S.nums?(cur===FREE||n>6):m&&m.n===n;return on?(S.nums?`<button class="nb${S.num===n?' on':''}${S.seen[n]?' seen':''}" data-n="${n}" data-a="num:${n}" aria-label="${n}번 ${NUM[n-1][0]}">${n}</button>`:`<span class="nb on" data-n="${n}">${n}</span>`):''};
 function rows(){const q=S.q.trim().toLowerCase();return S.P.filter(p=>
   (S.box==='Mail'||(S.box==='중요 표시'&&S.star[p.id]))&&(S.camp<0||p.camp===S.camp)&&(!S.cat||p.st===S.cat)&&
   (S.tab==='전체'||(S.tab==='읽지 않음'&&(p.unread||S.keepRow===p.id)))&&(!q||(p.name+' '+p.mail).toLowerCase().includes(q)))}
@@ -323,7 +328,7 @@ const MAILS=[
 const gm=body=>`<div class="gm"><div class="gh1"><span class="gl">${ic('menu')}${ic('mail')}<b>메일</b></span><span class="gq">${ic('search')}메일 검색</span><span class="gav me1">나</span></div>
   <div class="gn" aria-hidden="true"><span class="gc">${ic('pen')}편지쓰기</span>${[['inbox','받은편지함','2'],['star','별표편지함',''],['send','보낸편지함',''],['file','임시보관함','']].map((x,i)=>`<span class="${i?'':'on'}">${ic(x[0])}${x[1]}<i>${x[2]}</i></span>`).join('')}</div>
   <div class="gp">${body}</div></div>`;
-const where=()=>({inbox:['내 회사 메일함','Gmail, 네이버 메일처럼 평소 쓰는 메일입니다. 딥세일즈 화면이 아닙니다.',1],notice:['내 회사 메일함','딥세일즈가 보낸 알림 메일을 연 모습입니다.',1],home:['딥세일즈','로그인하면 보이는 딥세일즈 화면입니다.'],box:['딥세일즈 유니박스','바이어와 주고받은 메일이 모이는 딥세일즈 화면입니다.']})[S.page];
+const where=()=>({inbox:['내 회사 메일함',1],notice:['내 회사 메일함',1],home:['딥세일즈'],box:['딥세일즈 유니박스']})[S.page];
 const dlb=()=>`<a class="dlb" href="files/unibox-guide.pdf" download="DeepSales_유니박스_가이드.pdf">${ic('dl')}유니박스 가이드 다운로드<small>PDF</small></a>`;
 const V={
 start:()=>`<div class="cover"><div><h1>DeepSales<br>유니박스 샌드박스</h1>
@@ -391,18 +396,18 @@ function coach(){
   if(m){
     b=`<p class="step">${CH[m.c]}<span>${cur+1} / ${M.length}</span></p><h2 tabindex="-1">${m.n?`<span class="num bl">${m.n}</span>`:''}${m.t}</h2>`;
     if(m.checks)b+=`<p class="tx">${done?m.r:m.d}</p><ul class="ck">${[['moq','최소 주문 수량','초안 500개, 우리 기준 300개','300개로 고치기'],['lead','납기','초안 4주, 우리 기준 4주','맞음'],['sample','샘플 질문','초안에 답이 없음','답 추가하기']].map(x=>`<li><span><b>${x[1]}</b><small>${x[2]}</small></span>${S.chk[x[0]]?`<em>${ic('check')}확인함</em>`:`<button class="b" data-a="chk:${x[0]}">${x[3]}</button>`}</li>`).join('')}</ul>`;
-    else if(!m.n&&m.c===1&&S.num)b+=`<p class="tx"><b>${S.num}. ${NUM[S.num-1][0]}</b><br>${NUM[S.num-1][1]}</p>${done?`<p class="tx">${m.r}</p>`:`<p class="tx sm">남은 번호: ${[7,8,9].filter(n=>!S.seen[n]).join(', ')}</p>`}`;
-    else b+=`<p class="tx">${done?m.r:m.d}</p>${done&&m.legend?legend():''}${hint&&!done&&m.h?`<p class="tx hi">${m.h}</p>`:''}`;
+    else if(!m.n&&m.c===1&&S.num)b+=`<p class="tx"><b>${S.num}. ${NUM[S.num-1][0]}</b><br>${NUM[S.num-1][1].match(/^.*?다\./)[0]}</p>`;
+    else b+=`<p class="tx">${done?m.r:m.d}</p>${hint&&!done&&m.h?`<p class="tx hi">${m.h}</p>`:''}`;
     b+=`<div class="cb">${done?`<span class="okk">${ic('check')}잘하셨습니다</span><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음 연습'}</button>`
       :`${m.solo&&!hint?'<button class="b" data-a="hint">힌트 보기</button>':''}<button class="b t" data-a="again">다시 해 보기</button><button class="b t" data-a="skip">건너뛰기</button>`}</div>`;
   }else if(cur===FREE){
     const p=S.open&&P(S.open),re=p&&p.msgs.some(x=>!x.out);
     b=`<p class="step">자유 연습</p><h2 tabindex="-1">${S.num?NUM[S.num-1][0]:!p?'수출 메일을 자유롭게 써 보세요':S.sent?'잘 쓰셨습니다':`${p.name}님에게 써 보세요`}</h2>`+
-      (S.num?`<p class="tx">${NUM[S.num-1][1]}</p>`:!p?'<p class="tx">대화 목록에서 바이어를 고르세요. 바이어마다 논의할 내용이 다릅니다. 정답은 없으니 편하게 써 보시면 됩니다.</p>'
-      :S.sent?'<p class="tx">보낸 메일이 대화 맨 아래에 쌓였습니다. 실제로 발송되지는 않았습니다. 한 번 더 쓰거나 다른 바이어를 골라 보세요.</p>'
-      :`<p class="tx">${re?'[답장]을 눌러 직접 쓰고, 어려우면 [AI 답장 생성]을 참고하세요.':'아직 답장이 없는 바이어입니다. [팔로업 메일 작성하기]로 다시 말을 걸어 보세요.'}</p><p class="tx sm">메일에 담아 볼 내용</p><ul class="tp">${TOPIC[p.id].map(t=>`<li>${t}</li>`).join('')}</ul>`)+
+      (S.num?`<p class="tx">${NUM[S.num-1][1]}</p>`:!p?'<p class="tx">대화 목록에서 바이어를 고르세요.</p>'
+      :S.sent?'<p class="tx">실제로 발송되지는 않았습니다. 다른 바이어에게도 써 보세요.</p>'
+      :`<p class="tx">${re?'<b>[답장]</b>을 눌러 써 보세요.':'<b>[팔로업 메일 작성하기]</b>를 눌러 다시 말을 걸어 보세요.'}</p><p class="tx sm">메일에 담아 볼 내용</p><ul class="tp">${TOPIC[p.id].map(t=>`<li>${t}</li>`).join('')}</ul>`)+
       `<div class="cb"><button class="b" data-a="nums">${S.nums?'화면 설명 숨기기':'화면 설명 보기'}</button><button class="b t" data-a="again">처음 상태로</button></div>`;
-  }else if(cur===END)b=`<p class="step">마무리</p><h2 tabindex="-1">연습을 마쳤습니다</h2><p class="tx">${passed.size===M.length?'이제 수출 메일을 자유롭게 써 보세요. 바이어마다 논의할 내용이 다릅니다.':`${M.length}개 중 ${passed.size}개를 해 보셨습니다. 남은 연습은 목록에서 골라 할 수 있습니다.`}</p><div class="cb"><button class="b" data-a="start">처음부터 다시</button></div>`;
+  }else if(cur===END)b=`<p class="step">마무리</p><h2 tabindex="-1">연습을 마쳤습니다</h2><p class="tx">${passed.size===M.length?'이제 수출 메일을 자유롭게 써 보세요.':`${M.length}개 중 ${passed.size}개를 해 보셨습니다.`}</p><div class="cb"><button class="b" data-a="start">처음부터 다시</button></div>`;
   return`<header><a href="#" data-a="jump:-1" aria-label="처음 화면으로"><span class="logo" role="img" aria-label="DeepSales"></span></a><button class="b tg" data-a="toc" aria-expanded="${toc}">${ic(toc?'close':'menu')}연습 목록</button></header>
    <div class="pg" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="${M.length}" aria-valuenow="${pc}"><i style="width:${pc/M.length*100}%"></i></div>
    <div class="now" aria-live="polite">${b}</div>${list}`}
@@ -411,10 +416,11 @@ function render(){
   const f=document.activeElement?.closest?.('[data-a],#q,.ta'),key=f&&(f.dataset.a?`[data-a="${f.dataset.a}"]`:f.id?'#'+f.id:'.ta');
   const sc=['.list','.thread','.tl','.camp','.conv'].map(s=>[s,$(s)?.scrollTop||0]);
   const ap=$('#app');ap.className='app'+(toc?' toc':'')+(cur<0?' intro':'')+(cur===END?' fin':'');
-  $('#coach').innerHTML=coach();{const w=where();$('#view').innerHTML=(w?`<p class="wh${w[2]?' out1':''}"><b>지금 보는 화면: ${w[0]}</b><span>${w[1]}</span></p>`:'')+V[S.page]()}count();
+  $('#coach').innerHTML=coach();{const w=where();$('#wh').textContent=w?w[0]:'';$('#wh').className='wh'+(w&&w[1]?' out1':'');$('#view').innerHTML=V[S.page]()}count();
   sc.forEach(([s,t])=>{const e=$(s);if(e)e.scrollTop=t});
   const m=M[cur];
   if(m&&!done&&m.hl&&(!m.solo||hint)){const s=typeof m.hl==='function'?m.hl():m.hl;$(s,$('#view'))?.classList.add('hl')}
+  spot();
   if(key){const e=$(key);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(e.id==='q')e.setSelectionRange(e.value.length,e.value.length)}}
 }
 function count(){const e=$('#cnt');if(e){const n=rows().length;e.textContent=n?`1-${n} / ${S.P.length}`:'0'}}
@@ -426,6 +432,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;const was=done;$('#rows').innerHTML=rowsP();count();const m=M[cur];if(m&&!done&&m.ok('search')){act('search')}}
   else if(e.target.matches('.ta')){S.draft=e.target.textContent.trim()?e.target.innerHTML:'';const b=$('#sendBtn');S.draft?b.removeAttribute('aria-disabled'):b.setAttribute('aria-disabled','true')}});
 document.addEventListener('paste',e=>{if(e.target.closest?.('.ta')){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
+addEventListener('scroll',spot,true);addEventListener('resize',spot);document.fonts?.ready.then(spot);
 addEventListener('hashchange',()=>go(fromHash()));
 function fromHash(){const h=location.hash.slice(1);return h==='end'?END:h==='free'?FREE:/^\d+$/.test(h)&&M[h-1]?h-1:-1}
 
