@@ -425,8 +425,6 @@ function render(){
   if(m&&!done&&m.hl&&(!m.solo||hint)){const s=typeof m.hl==='function'?m.hl():m.hl;$(s,$('#view'))?.classList.add('hl')}
   spot();
   {const e=$('#nx'),on=m&&done&&!stay&&!m.checks;if(e.hidden===!!on)e.hidden=!on;
-  e.className='nx'+(S.open?' lft':S.page==='box'?' rgt':'');   // 방금 바뀐 곳을 가리지 않는 쪽에 띄웁니다
- 
   if(on)e.innerHTML=`<p><b>${ic('check')}잘하셨습니다</b>${m.r}</p><div><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음으로 넘어가기'}</button><button class="b" data-a="stay">이 화면 계속 둘러보기</button></div>`}
   if(key){const e=$(key);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(e.id==='q')e.setSelectionRange(e.value.length,e.value.length)}}
 }

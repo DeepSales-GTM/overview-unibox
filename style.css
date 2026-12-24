@@ -188,11 +188,10 @@ h1{font-size:48px;line-height:1.22;letter-spacing:-.025em}.cover p{font-size:18p
 @media(max-width:999px){.safe b{display:none}}
 
 /* 연습을 마치면 화면 위에 뜨는 카드. 좁은 화면에서는 바로 아래에 다음 연습 버튼이 있어 띄우지 않습니다 */
-.nx{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 64px);padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 48px rgba(15,23,42,.28);animation:rise .35s ease-out}
-.nx.lft{left:44px;transform:none;animation-name:rise2}.nx.rgt{left:auto;right:64px;transform:none;animation-name:rise2}.nx[hidden]{display:none}.nx p{font-size:16px;color:var(--t2);margin-bottom:16px;text-align:center}.nx p b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:19px;color:var(--ok);margin-bottom:4px}
+.nx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:max-content;max-width:calc(100% - 64px);padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 48px rgba(15,23,42,.28);animation:rise .35s ease-out}
+.nx[hidden]{display:none}.nx p{font-size:16px;color:var(--t2);margin-bottom:16px;text-align:center}.nx p b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:19px;color:var(--ok);margin-bottom:4px}
 .nx div{display:flex;gap:8px;justify-content:center}.nx .b{height:48px;padding:0 20px;font-size:16px}
-@keyframes rise2{from{opacity:0;transform:translateY(16px)}}
-@keyframes rise{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes rise{from{opacity:0;transform:translate(-50%,calc(-50% + 16px))}}
 .blink{animation:blink 1.5s ease-in-out infinite}
 @keyframes blink{50%{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 6px rgba(0,102,255,.2)}}
 @media(max-width:999px){.nx{display:none}}
