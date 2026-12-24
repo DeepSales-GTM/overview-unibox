@@ -185,12 +185,9 @@ const M=[
  {c:0,keep:1,t:'어려우면 AI 초안을 봅니다',d:'<b>[AI 답장 생성]</b>을 누르고 말투를 고르세요.',
   r:'초안은 참고용입니다. 그대로 보내지 마세요.',
   init(){emma({ed:'답장'})},hl:()=>S.menu?'.tones':'[data-a="ai"]',ok:a=>a==='tone'},
- {c:0,keep:1,t:'숫자와 빠진 답을 확인합니다',d:'<b>노란 부분</b>을 누르거나 직접 고쳐 쓰세요.',
-  r:'초안이 우리 기준에 맞게 고쳐졌습니다.',
-  init(){emma({ed:'답장',tone:'전문적',draft:TONES['전문적']})},hl:'.ed',ok:a=>a==='chk'&&S.chk.moq&&S.chk.lead&&S.chk.sample,checks:1},
- {c:0,keep:1,t:'[Send]로 보냅니다',d:'<b>[Send]</b>를 누르세요. 실제로 발송되지 않습니다.',
+ {c:0,keep:1,checks:1,t:'초안을 고쳐서 보냅니다',d:()=>ready()?'이제 <b>[Send]</b>를 누르세요.':'<b>노란 부분</b>을 누르거나 직접 고쳐 쓰세요.',
   r:'보낸 답장이 대화 맨 아래에 쌓였습니다.',
-  init(){emma({ed:'답장',tone:'전문적',draft:TONES['전문적'],chk:{moq:1,lead:1,sample:1}});fixDraft('moq');fixDraft('sample')},hl:'[data-a="send"]',ok:a=>a==='send'},
+  init(){emma({ed:'답장',tone:'전문적',draft:TONES['전문적']})},hl:'.ed',ok:a=>a==='send'},
 
  {c:1,n:1,t:'메뉴에서 유니박스를 엽니다',d:'왼쪽 메뉴에서 <b>유니박스</b>를 누르세요.',
   r:'알림 메일 없이도 여기서 답장을 볼 수 있습니다.',
@@ -229,7 +226,7 @@ const M=[
 let cur=-1,stay=false,moved=false,done=false,hint=false,toc=false,passed=new Set(),timer;   // cur: -1 시작, M.length 마침, M.length+1 자유 연습
 const END=M.length,FREE=END+1;
 function go(i,keep){
-  if(moved||(i>2&&i<7&&S?.open!=='emma'))keep=false;   // 다른 화면을 둘러봤으면 처음 상태로 엽니다
+  if(moved||(i>2&&i<6&&S?.open!=='emma'))keep=false;   // 다른 화면을 둘러봤으면 처음 상태로 엽니다
   arm();cur=i;done=false;stay=false;moved=false;hint=false;toc=false;
   if(M[i]){if(!keep||!M[i].keep)M[i].init();else if(!S)M[i].init()}
   else S=i===FREE?fresh():fresh({page:i===END?'end':'start'});
@@ -255,7 +252,7 @@ function reveal(){
   compose();const h=$('.hl');if(h)h.scrollIntoView({block:'nearest',inline:'nearest'});spot()}
 /* 연습을 마치면 결과를 0.5초 보여 준 뒤 가운데에 카드를 띄웁니다 */
 let pop=false,popT;
-function arm(on,ms=500){clearTimeout(popT);pop=false;if(on)popT=setTimeout(()=>{pop=true;card()},ms)}
+function arm(on){clearTimeout(popT);pop=false;if(on)popT=setTimeout(()=>{pop=true;card()},500)}
 function card(){
   const e=$('#nx'),m=M[cur],on=!!(m&&done&&pop&&!stay);
   if(on)e.innerHTML=`<p><b>${ic('check')}잘하셨습니다</b>${m.r}</p><div><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음으로 넘어가기'}</button><button class="b" data-a="stay">이 화면 계속 둘러보기</button></div>`;
@@ -299,12 +296,12 @@ const A={
     if(!S.ed)S.ed='답장';S.menu=false;S.tone=v;S.chk={};
     const n=P(S.open).name.split(' ')[0],d=DRAFT[S.open];
     S.draft=d?`${v==='전문적'?'Dear':'Hi'} ${n},<br><br>${d[v==='직접적'?1:0]}<br><br>${{'전문적':'Best regards,<br>','친근함':'Warm regards,<br>','직접적':''}[v]}Gildong Hong`:TONES[v];
-    act('tone',v);compose()},
-  chk(v){if(S.chk[v])return;S.chk[v]=1;fixDraft(v);act('chk',v);if(!done)say({moq:'우리 기준인 300개로 고쳤습니다.',lead:'납기 4주는 우리 기준과 같습니다.',sample:'샘플 답변을 추가했습니다.'}[v]);$(`.ta [data-m="${v}"]`)?.scrollIntoView({block:'nearest'})},
-  discard(){S.ed=null;S.draft='';S.tone='';S.menu=false;act('discard')},
+    prep();act('tone',v);compose()},
+  chk(v){if(S.chk[v])return;S.chk[v]=1;fixDraft(v);act('chk',v);if(!done)say({moq:'우리 기준인 300개로 고쳤습니다.',lead:'납기 4주는 우리 기준과 같습니다.',sample:'샘플 답변을 추가했습니다.'}[v]+(ready()?' 이제 [Send]를 누르세요.':''));$(`.ta [data-m="${v}"]`)?.scrollIntoView({block:'nearest'})},
+  discard(){if(M[cur]?.checks&&!done){go(cur);return say('연습용 초안을 다시 불러왔습니다.')}S.ed=null;S.draft='';S.tone='';S.menu=false;act('discard')},
   send(){
     const t=$('.ta')?.innerText.trim();if(!t)return say('내용을 먼저 써 주세요.');
-    if(M[cur]&&!stay&&M[cur].c===0&&!M[cur].ok('send')&&!(done&&M[cur+1]?.ok('send')))return say('보내기 전에 노란 부분을 먼저 확인해 주세요.');
+    {const m=M[cur];if(m&&!stay&&m.c===0&&!(m.checks&&(done||ready())))return say(m.checks?'보내기 전에 노란 부분을 먼저 확인해 주세요.':'보내기는 다음 연습에서 해 봅니다.')}
     const p=P(S.open);p.msgs.push({out:1,when:'방금 전',s:S.ed==='전달'?'Fwd: '+p.sub.replace(/^Re: /,''):p.sub,b:t});S.exp[S.open+'-'+(p.msgs.length-1)]=1;S.ed=null;S.draft='';S.tone='';act('send');
     if(cur===FREE){S.sent=1;render();say('연습이라 실제로 발송되지 않았습니다.')}$('.thread')?.lastElementChild?.scrollIntoView({block:'nearest'})},
   num(v){S.num=+v;S.seen[v]=1;act('num',v);reveal()}
@@ -315,6 +312,7 @@ function putSample(d){
   const e=document.createElement('mark'),at=d.querySelector('[data-m="lead"]')?.nextSibling;e.dataset.m='sample';
   if(at)at.after(' ',e);else d.append(' ',e);return e}
 /* 숫자 확인 연습: 이미 지우거나 고쳐 쓴 곳은 확인한 것으로 봅니다 */
+const ready=()=>!!(S.chk.moq&&S.chk.lead&&S.chk.sample);
 const DEF={moq:'500 units',lead:'4 weeks',sample:'+ 샘플 답변 추가'};
 const edited=(d,k)=>d.querySelector(`[data-m="${k}"]`)?.textContent.trim()!==DEF[k];
 function prep(){
@@ -329,8 +327,9 @@ function typed(ta){
   const n=Object.keys(S.chk).length;
   for(const k in DEF)if(!S.chk[k]&&edited(ta,k)){S.chk[k]=1;const m=ta.querySelector(`[data-m="${k}"]`);if(m)m.className='ok'}
   if(Object.keys(S.chk).length===n)return;
-  if(S.chk.moq&&S.chk.lead&&S.chk.sample){done=true;passed.add(cur);arm(true,1500);$('.hl')?.classList.remove('hl');spot();$('#app').classList.remove('mk')}
+  mark();
   $('#coach').innerHTML=coach()}
+const mark=()=>{const on=M[cur]?.checks&&!done,l=$('#app').classList;l.toggle('mk',!!on);l.toggle('rdy',!!(on&&ready()))};
 function fixDraft(k){
   const d=document.createElement('div');d.innerHTML=S.draft;
   const m=d.querySelector(`[data-m="${k}"]`);
@@ -427,7 +426,7 @@ function coach(){
   let b='';
   if(m){
     b=`<p class="step">${CH[m.c]}<span>${cur+1} / ${M.length}</span></p><h2 tabindex="-1">${m.n?`<span class="num bl">${m.n}</span>`:''}${m.t}</h2>`;
-    if(m.checks)b+=`<p class="tx">${done?m.r:m.d}</p><ul class="ck">${[['moq','최소 주문 수량','초안 500개, 우리 기준 300개'],['lead','납기','초안 4주, 우리 기준 4주'],['sample','샘플 질문','초안에 답이 없음']].map(x=>`<li><button data-a="chk:${x[0]}"${S.chk[x[0]]?' disabled':''}><span><b>${x[1]}</b><small>${x[2]}</small></span>${S.chk[x[0]]?`<em>${ic('check')}확인함</em>`:'<i></i>'}</button></li>`).join('')}</ul>`;
+    if(m.checks&&!done)b+=`<p class="tx">${m.d()}</p><ul class="ck">${[['moq','최소 주문 수량','초안 500개, 우리 기준 300개'],['lead','납기','초안 4주, 우리 기준 4주'],['sample','샘플 질문','초안에 답이 없음']].map(x=>`<li><button data-a="chk:${x[0]}"${S.chk[x[0]]?' disabled':''}><span><b>${x[1]}</b><small>${x[2]}</small></span>${S.chk[x[0]]?`<em>${ic('check')}확인함</em>`:'<i></i>'}</button></li>`).join('')}</ul>`;
     else if(!m.n&&m.c===1&&S.num)b+=`<p class="tx"><b>${S.num}. ${NUM[S.num-1][0]}</b><br>${NUM[S.num-1][1].match(/^.*?다\./)[0]}</p>`;
     else b+=`<p class="tx">${done?m.r:m.d}</p>${hint&&!done&&m.h?`<p class="tx hi">${m.h}</p>`:''}`;
     b+=`<div class="cb">${done?`<span class="okk">${ic('check')}잘하셨습니다</span><button class="b k blink" data-a="next">${cur===M.length-1?'마무리 보기':'다음 연습'}</button>`
@@ -447,13 +446,13 @@ function coach(){
 function render(){
   const f=document.activeElement?.closest?.('[data-a],#q,.ta'),key=f&&(f.dataset.a?`[data-a="${f.dataset.a}"]`:f.id?'#'+f.id:'.ta');
   const sc=['.list','.thread','.tl','.camp','.conv'].map(s=>[s,$(s)?.scrollTop||0]);
-  const ap=$('#app');ap.className='app'+(toc?' toc':'')+(cur<0?' intro':'')+(cur===END?' fin':'')+(M[cur]?.checks&&!done?' mk':'');
+  const ap=$('#app');ap.className='app'+(toc?' toc':'')+(cur<0?' intro':'')+(cur===END?' fin':'');
   $('#coach').innerHTML=coach();{const w=where();$('#wh').textContent=w?w[0]:'';$('#wh').className='wh'+(w&&w[1]?' out1':'');$('#view').innerHTML=V[S.page]()}count();
   sc.forEach(([s,t])=>{const e=$(s);if(e)e.scrollTop=t});
   const m=M[cur];
   if(m&&!done&&m.hl&&(!m.solo||hint)){const s=typeof m.hl==='function'?m.hl():m.hl;$(s,$('#view'))?.classList.add('hl')}
   spot();
-  card();
+  card();mark();
   if(key){const e=$(key);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(e.id==='q')e.setSelectionRange(e.value.length,e.value.length)}}
 }
 function count(){const e=$('#cnt');if(e){const n=rows().length;e.textContent=n?`1-${n} / ${S.P.length}`:'0'}}
@@ -465,7 +464,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.menu||toc)){S.menu=false;toc=false;render()}});
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;const was=done;$('#rows').innerHTML=rowsP();count();const m=M[cur];if(m&&!done&&m.ok('search'))act('search');else if(done&&!pop&&!stay)arm(true)}
-  else if(e.target.matches('.ta')){S.draft=e.target.textContent.trim()?e.target.innerHTML:'';const b=$('#sendBtn');S.draft?b.removeAttribute('aria-disabled'):b.setAttribute('aria-disabled','true');typed(e.target);if(M[cur]?.checks&&done&&!pop&&!stay)arm(true,1500)}});
+  else if(e.target.matches('.ta')){S.draft=e.target.textContent.trim()?e.target.innerHTML:'';const b=$('#sendBtn');S.draft?b.removeAttribute('aria-disabled'):b.setAttribute('aria-disabled','true');typed(e.target);spot()}});
 document.addEventListener('paste',e=>{if(e.target.closest?.('.ta')){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
 addEventListener('scroll',spot,true);addEventListener('resize',spot);document.fonts?.ready.then(spot);
 addEventListener('hashchange',()=>go(fromHash()));

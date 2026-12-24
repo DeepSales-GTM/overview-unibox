@@ -203,3 +203,6 @@ h1{font-size:48px;line-height:1.22;letter-spacing:-.025em}.cover p{font-size:18p
 .ck li{padding:0}.ck li button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 0;text-align:left;color:inherit}
 .ck i{width:12px;height:12px;border-radius:50%;background:#ffd43b;margin-right:4px}
 @media(prefers-reduced-motion:reduce){.mk .ta mark:not(.ok){animation:none}}
+.rdy #sendBtn{animation:rdy 1.4s ease-in-out infinite}
+@keyframes rdy{50%{box-shadow:0 0 0 7px rgba(0,102,255,.3);background:#0052cc}}
+@media(prefers-reduced-motion:reduce){.rdy #sendBtn{animation:none;box-shadow:0 0 0 4px rgba(0,102,255,.35)}}
