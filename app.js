@@ -226,10 +226,11 @@ const M=[
 ];
 
 /* ---------- 진행 ---------- */
-let cur=-1,done=false,hint=false,toc=false,passed=new Set(),timer;   // cur: -1 시작, M.length 마침, M.length+1 자유 연습
+let cur=-1,stay=false,moved=false,done=false,hint=false,toc=false,passed=new Set(),timer;   // cur: -1 시작, M.length 마침, M.length+1 자유 연습
 const END=M.length,FREE=END+1;
 function go(i,keep){
-  cur=i;done=false;hint=false;toc=false;
+  if(moved||(i>2&&i<7&&S?.open!=='emma'))keep=false;   // 다른 화면을 둘러봤으면 처음 상태로 엽니다
+  cur=i;done=false;stay=false;moved=false;hint=false;toc=false;
   if(M[i]){if(!keep||!M[i].keep)M[i].init();else if(!S)M[i].init()}
   else S=i===FREE?fresh():fresh({page:i===END?'end':'start'});
   history.replaceState(null,'',i<0?location.pathname+location.search:'#'+(i===END?'end':i===FREE?'free':i+1));
@@ -238,7 +239,8 @@ function go(i,keep){
 }
 function act(a,v){
   const m=M[cur];
-  if(m&&done&&M[cur+1]?.keep&&M[cur+1].ok(a,v)){cur++;done=false;hint=false;history.replaceState(null,'','#'+(cur+1))}
+  if(m&&done&&!stay&&M[cur+1]?.keep&&M[cur+1].ok(a,v)){cur++;done=false;moved=false;hint=false;history.replaceState(null,'','#'+(cur+1))}
+  else if(m&&done&&!['tone','exp','sort','star','num'].includes(a))moved=true;
   const n=M[cur];
   if(n&&!done){
     if(n.ok(a,v)){done=true;passed.add(cur);say('')}
@@ -260,7 +262,8 @@ function compose(){if(!S.ed)return;const t=$('.thread');if(t)t.scrollTop=t.scrol
 
 /* ---------- 동작 ---------- */
 const A={
-  start(){go(0)},next(){go(cur+1,true)},skip(){go(cur+1)},again(){go(cur)},jump(v){go(+v)},
+  start(){go(0)},next(){go(cur+1,true)},
+  stay(){stay=true;render()},skip(){go(cur+1)},again(){go(cur)},jump(v){go(+v)},
   hint(){hint=true;render();reveal()},toc(){toc=!toc;render()},free(){go(FREE)},nums(){S.nums=!S.nums;S.num=0;render()},
   pane(v){S.pane=v;render()},
   mail(v){if(v==='emma')S.page='notice';act('mail',v)},
@@ -293,7 +296,7 @@ const A={
   discard(){S.ed=null;S.draft='';S.tone='';S.menu=false;act('discard')},
   send(){
     const t=$('.ta')?.innerText.trim();if(!t)return say('내용을 먼저 써 주세요.');
-    if(M[cur]&&M[cur].c===0&&!M[cur].ok('send')&&!(done&&M[cur+1]?.ok('send')))return say('보내기 전에 안내에 있는 확인을 먼저 마쳐 주세요.');
+    if(M[cur]&&!stay&&M[cur].c===0&&!M[cur].ok('send')&&!(done&&M[cur+1]?.ok('send')))return say('보내기 전에 안내에 있는 확인을 먼저 마쳐 주세요.');
     const p=P(S.open);p.msgs.push({out:1,when:'방금 전',s:S.ed==='전달'?'Fwd: '+p.sub.replace(/^Re: /,''):p.sub,b:t});S.exp[S.open+'-'+(p.msgs.length-1)]=1;S.ed=null;S.draft='';S.tone='';act('send');
     if(cur===FREE){S.sent=1;render();say('연습이라 실제로 발송되지 않았습니다.')}$('.thread')?.lastElementChild?.scrollIntoView({block:'nearest'})},
   num(v){S.num=+v;S.seen[v]=1;act('num',v);reveal()}
@@ -398,7 +401,7 @@ function coach(){
     if(m.checks)b+=`<p class="tx">${done?m.r:m.d}</p><ul class="ck">${[['moq','최소 주문 수량','초안 500개, 우리 기준 300개','300개로 고치기'],['lead','납기','초안 4주, 우리 기준 4주','맞음'],['sample','샘플 질문','초안에 답이 없음','답 추가하기']].map(x=>`<li><span><b>${x[1]}</b><small>${x[2]}</small></span>${S.chk[x[0]]?`<em>${ic('check')}확인함</em>`:`<button class="b" data-a="chk:${x[0]}">${x[3]}</button>`}</li>`).join('')}</ul>`;
     else if(!m.n&&m.c===1&&S.num)b+=`<p class="tx"><b>${S.num}. ${NUM[S.num-1][0]}</b><br>${NUM[S.num-1][1].match(/^.*?다\./)[0]}</p>`;
     else b+=`<p class="tx">${done?m.r:m.d}</p>${hint&&!done&&m.h?`<p class="tx hi">${m.h}</p>`:''}`;
-    b+=`<div class="cb">${done?`<span class="okk">${ic('check')}잘하셨습니다</span><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음 연습'}</button>`
+    b+=`<div class="cb">${done?`<span class="okk">${ic('check')}잘하셨습니다</span><button class="b k blink" data-a="next">${cur===M.length-1?'마무리 보기':'다음 연습'}</button>`
       :`${m.solo&&!hint?'<button class="b" data-a="hint">힌트 보기</button>':''}<button class="b t" data-a="again">다시 해 보기</button><button class="b t" data-a="skip">건너뛰기</button>`}</div>`;
   }else if(cur===FREE){
     const p=S.open&&P(S.open),re=p&&p.msgs.some(x=>!x.out);
@@ -421,6 +424,10 @@ function render(){
   const m=M[cur];
   if(m&&!done&&m.hl&&(!m.solo||hint)){const s=typeof m.hl==='function'?m.hl():m.hl;$(s,$('#view'))?.classList.add('hl')}
   spot();
+  {const e=$('#nx'),on=m&&done&&!stay&&!m.checks;if(e.hidden===!!on)e.hidden=!on;
+  e.className='nx'+(S.open?' lft':S.page==='box'?' rgt':'');   // 방금 바뀐 곳을 가리지 않는 쪽에 띄웁니다
+ 
+  if(on)e.innerHTML=`<p><b>${ic('check')}잘하셨습니다</b>${m.r}</p><div><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음으로 넘어가기'}</button><button class="b" data-a="stay">이 화면 계속 둘러보기</button></div>`}
   if(key){const e=$(key);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(e.id==='q')e.setSelectionRange(e.value.length,e.value.length)}}
 }
 function count(){const e=$('#cnt');if(e){const n=rows().length;e.textContent=n?`1-${n} / ${S.P.length}`:'0'}}
