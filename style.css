@@ -196,3 +196,10 @@ h1{font-size:48px;line-height:1.22;letter-spacing:-.025em}.cover p{font-size:18p
 @keyframes blink{50%{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 6px rgba(0,102,255,.2)}}
 @media(max-width:480px){.nx{width:calc(100% - 48px);max-width:none;padding:18px}.nx div{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.nx,.blink{animation:none}.blink{background:var(--blue);border-color:var(--blue)}}
+
+/* 숫자 확인 연습: 노란 부분을 바로 누릅니다 */
+.mk .ta mark:not(.ok){cursor:pointer;animation:mk 1.4s ease-in-out infinite}
+@keyframes mk{50%{background:#ffd43b;box-shadow:0 0 0 4px rgba(255,212,59,.35)}}
+.ck li{padding:0}.ck li button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 0;text-align:left;color:inherit}
+.ck i{width:12px;height:12px;border-radius:50%;background:#ffd43b;margin-right:4px}
+@media(prefers-reduced-motion:reduce){.mk .ta mark:not(.ok){animation:none}}
