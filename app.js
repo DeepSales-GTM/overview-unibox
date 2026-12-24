@@ -252,9 +252,9 @@ function say(t){const e=$('#toast');clearTimeout(timer);e.textContent=t;e.classL
 function reveal(){
   const l=$('.tl'),c=l&&$('[aria-current]',l);if(c)l.scrollTop=c.offsetTop-l.offsetTop-l.clientHeight/2;
   compose();const h=$('.hl');if(h)h.scrollIntoView({block:'nearest',inline:'nearest'});spot()}
-/* 연습을 마치면 결과를 1초 보여 준 뒤 가운데에 카드를 띄웁니다 */
+/* 연습을 마치면 결과를 0.5초 보여 준 뒤 가운데에 카드를 띄웁니다 */
 let pop=false,popT;
-function arm(on){clearTimeout(popT);pop=false;if(on)popT=setTimeout(()=>{pop=true;card()},1000)}
+function arm(on){clearTimeout(popT);pop=false;if(on)popT=setTimeout(()=>{pop=true;card()},500)}
 function card(){
   const e=$('#nx'),m=M[cur],on=!!(m&&done&&pop&&!stay);
   if(on)e.innerHTML=`<p><b>${ic('check')}잘하셨습니다</b>${m.r}</p><div><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음으로 넘어가기'}</button><button class="b" data-a="stay">이 화면 계속 둘러보기</button></div>`;
