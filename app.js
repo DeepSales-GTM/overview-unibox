@@ -230,7 +230,7 @@ let cur=-1,stay=false,moved=false,done=false,hint=false,toc=false,passed=new Set
 const END=M.length,FREE=END+1;
 function go(i,keep){
   if(moved||(i>2&&i<7&&S?.open!=='emma'))keep=false;   // 다른 화면을 둘러봤으면 처음 상태로 엽니다
-  cur=i;done=false;stay=false;moved=false;hint=false;toc=false;
+  arm();cur=i;done=false;stay=false;moved=false;hint=false;toc=false;
   if(M[i]){if(!keep||!M[i].keep)M[i].init();else if(!S)M[i].init()}
   else S=i===FREE?fresh():fresh({page:i===END?'end':'start'});
   history.replaceState(null,'',i<0?location.pathname+location.search:'#'+(i===END?'end':i===FREE?'free':i+1));
@@ -239,11 +239,11 @@ function go(i,keep){
 }
 function act(a,v){
   const m=M[cur];
-  if(m&&done&&!stay&&M[cur+1]?.keep&&M[cur+1].ok(a,v)){cur++;done=false;moved=false;hint=false;history.replaceState(null,'','#'+(cur+1))}
+  if(m&&done&&!stay&&M[cur+1]?.keep&&M[cur+1].ok(a,v)){cur++;arm();done=false;moved=false;hint=false;history.replaceState(null,'','#'+(cur+1))}
   else if(m&&done&&!['tone','exp','sort','star','num'].includes(a))moved=true;
   const n=M[cur];
   if(n&&!done){
-    if(n.ok(a,v)){done=true;passed.add(cur);say('')}
+    if(n.ok(a,v)){done=true;arm(true);passed.add(cur);say('')}
     else{const w=n.no&&n.no(a,v);if(w)say(w)}
   }
   render();if(done)reveal();
@@ -252,6 +252,13 @@ function say(t){const e=$('#toast');clearTimeout(timer);e.textContent=t;e.classL
 function reveal(){
   const l=$('.tl'),c=l&&$('[aria-current]',l);if(c)l.scrollTop=c.offsetTop-l.offsetTop-l.clientHeight/2;
   compose();const h=$('.hl');if(h)h.scrollIntoView({block:'nearest',inline:'nearest'});spot()}
+/* 연습을 마치면 결과를 1초 보여 준 뒤 가운데에 카드를 띄웁니다 */
+let pop=false,popT;
+function arm(on){clearTimeout(popT);pop=false;if(on)popT=setTimeout(()=>{pop=true;card()},1000)}
+function card(){
+  const e=$('#nx'),m=M[cur],on=!!(m&&done&&pop&&!stay);
+  if(on)e.innerHTML=`<p><b>${ic('check')}잘하셨습니다</b>${m.r}</p><div><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음으로 넘어가기'}</button><button class="b" data-a="stay">이 화면 계속 둘러보기</button></div>`;
+  e.hidden=!on}
 /* 지금 눌러야 할 곳만 밝게 두고 나머지를 어둡게 합니다. 누르는 동작은 막지 않습니다 */
 function spot(){
   const e=$('#spot'),h=$('.hl'),t=h&&(h.closest('.se')||h);e.hidden=!t;if(!t)return;
@@ -424,8 +431,7 @@ function render(){
   const m=M[cur];
   if(m&&!done&&m.hl&&(!m.solo||hint)){const s=typeof m.hl==='function'?m.hl():m.hl;$(s,$('#view'))?.classList.add('hl')}
   spot();
-  {const e=$('#nx'),on=m&&done&&!stay&&!m.checks;if(e.hidden===!!on)e.hidden=!on;
-  if(on)e.innerHTML=`<p><b>${ic('check')}잘하셨습니다</b>${m.r}</p><div><button class="b k" data-a="next">${cur===M.length-1?'마무리 보기':'다음으로 넘어가기'}</button><button class="b" data-a="stay">이 화면 계속 둘러보기</button></div>`}
+  card();
   if(key){const e=$(key);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(e.id==='q')e.setSelectionRange(e.value.length,e.value.length)}}
 }
 function count(){const e=$('#cnt');if(e){const n=rows().length;e.textContent=n?`1-${n} / ${S.P.length}`:'0'}}
@@ -434,7 +440,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   e.preventDefault();const i=b.dataset.a.indexOf(':'),a=i<0?b.dataset.a:b.dataset.a.slice(0,i);A[a](i<0?'':b.dataset.a.slice(i+1))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.menu||toc)){S.menu=false;toc=false;render()}});
 document.addEventListener('input',e=>{
-  if(e.target.id==='q'){S.q=e.target.value;const was=done;$('#rows').innerHTML=rowsP();count();const m=M[cur];if(m&&!done&&m.ok('search')){act('search')}}
+  if(e.target.id==='q'){S.q=e.target.value;const was=done;$('#rows').innerHTML=rowsP();count();const m=M[cur];if(m&&!done&&m.ok('search'))act('search');else if(done&&!pop&&!stay)arm(true)}
   else if(e.target.matches('.ta')){S.draft=e.target.textContent.trim()?e.target.innerHTML:'';const b=$('#sendBtn');S.draft?b.removeAttribute('aria-disabled'):b.setAttribute('aria-disabled','true')}});
 document.addEventListener('paste',e=>{if(e.target.closest?.('.ta')){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
 addEventListener('scroll',spot,true);addEventListener('resize',spot);document.fonts?.ready.then(spot);
